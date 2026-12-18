@@ -57,7 +57,7 @@
     markWrong: function (btn) {
       btn.classList.add('wrong');
       setTimeout(function () { btn.classList.add('used'); }, 450);
-      react('hmm', 900);
+      react('hmm', 1300);
     },
 
     // The dinosaur "says" the sound: mouth shape of the letter + talking animation.

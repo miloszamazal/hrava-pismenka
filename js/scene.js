@@ -35,6 +35,11 @@ var Scene = (function () {
   '<g fill="#6CC36B"><circle cx="150" cy="72" r="40"/><ellipse cx="182" cy="90" rx="34" ry="24"/></g>' +
   '<ellipse cx="164" cy="98" rx="8" ry="5" fill="#FF9AA2" opacity=".8"/>' +
   '<circle cx="206" cy="80" r="2.6" fill="' + OUT + '"/>' +
+  // frown: brow + down-turned mouth, shown only on a wrong answer
+  '<g class="dino-frown" stroke="' + OUT + '" stroke-width="5" stroke-linecap="round" fill="none">' +
+    '<path d="M140 46 L170 54"/>' +
+    '<path d="M182 106 Q194 98 206 106" stroke-width="3.5"/>' +
+  '</g>' +
   '<g class="dino-eye">' +
     '<circle cx="156" cy="62" r="13" fill="#fff" stroke="' + OUT + '" stroke-width="3.5"/>' +
     '<circle cx="159" cy="63" r="7" fill="#1E2A4A"/><circle cx="162" cy="59" r="2.6" fill="#fff"/>' +
@@ -94,12 +99,38 @@ var Scene = (function () {
       '</g><path d="M-4 -4 L18 -10 L6 2 Z M-2 -4 L-14 -12 L-6 -2 Z"/><ellipse cx="0" cy="2" rx="6" ry="9"/></g></g>';
   }
 
+  // Shining sun with a soft glow and slowly turning rays.
+  function sun(x, y) {
+    var rays = '';
+    for (var i = 0; i < 12; i++) {
+      var len = i % 2 ? 46 : 70;
+      rays += '<path d="M-9 -' + 100 + ' L0 -' + (100 + len) + ' L9 -' + 100 + ' Z" transform="rotate(' + i * 30 + ')"/>';
+    }
+    return '<g transform="translate(' + x + ' ' + y + ')">' +
+      '<circle r="190" fill="url(#sunglow)"/>' +
+      '<g class="sun-rays" fill="#FFD43B">' + rays + '</g>' +
+      '<circle r="82" fill="#FFD43B" stroke="#FFB300" stroke-width="8"/>' +
+      '<circle r="62" fill="#FFE57A"/>' +
+      '</g>';
+  }
+
+  // Dark blue cloud made of overlapping circles, drifting slowly.
+  function cloud(x, y, sc, cls) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + sc + ')"><g class="cloud ' + cls + '">' +
+      '<ellipse cx="0" cy="20" rx="110" ry="32"/><circle cx="-50" cy="5" r="38"/><circle cx="5" cy="-15" r="52"/><circle cx="60" cy="8" r="36"/>' +
+      '</g></g>';
+  }
+
   function sky() {
     return '' +
 '<svg class="bg-sky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
-  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD29A"/><stop offset=".65" stop-color="#FFF1D6"/></linearGradient></defs>' +
+  '<defs>' +
+    '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E9BE0"/><stop offset=".5" stop-color="#8FCBF2"/><stop offset=".72" stop-color="#D6EEF9"/></linearGradient>' +
+    '<radialGradient id="sunglow"><stop offset="0" stop-color="#FFF6B0" stop-opacity=".95"/><stop offset=".5" stop-color="#FFE45C" stop-opacity=".45"/><stop offset="1" stop-color="#FFE45C" stop-opacity="0"/></radialGradient>' +
+  '</defs>' +
   '<rect width="1600" height="1000" fill="url(#sky)"/>' +
-  '<circle cx="640" cy="230" r="80" fill="#FFE7A6"/>' +
+  sun(640, 210) +
+  '<g fill="#2F4F86">' + cloud(330, 150, 1, 'c1') + cloud(800, 95, 0.75, 'c2') + cloud(1260, 190, 1.1, 'c3') + '</g>' +
   '<path d="M0 700 L180 560 L330 650 L520 520 L700 640 L880 560 L1050 660 L1250 540 L1420 640 L1600 580 V1000 H0Z" fill="#EBCFA6"/>' +
   '<g class="smoke" fill="#D9CFC4">' +
     '<circle cx="965" cy="400" r="26"/><circle cx="985" cy="400" r="20"/><circle cx="955" cy="400" r="18"/>' +
@@ -115,14 +146,16 @@ var Scene = (function () {
 '</svg>';
   }
 
+  // Left: two tree ferns with small horsetails below them.
   function plantsLeft() {
     return '<svg class="bg-plants left" viewBox="0 0 300 500" preserveAspectRatio="xMinYMax meet" aria-hidden="true">' +
-      horsetail(40, 420, 1.1) + horsetail(105, 330, 1) + horsetail(160, 250, 0.85) + horsetail(205, 170, 0.7) + '</svg>';
+      fern(105, 360) + fern(215, 250) + horsetail(45, 150, 0.7) + horsetail(165, 120, 0.6) + horsetail(260, 95, 0.5) + '</svg>';
   }
 
+  // Right: only horsetails.
   function plantsRight() {
     return '<svg class="bg-plants right" viewBox="0 0 300 500" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">' +
-      fern(190, 300) + horsetail(270, 380, 1) + horsetail(110, 200, 0.75) + '</svg>';
+      horsetail(260, 420, 1.1) + horsetail(195, 330, 1) + horsetail(140, 250, 0.85) + horsetail(95, 170, 0.7) + '</svg>';
   }
 
   function mountBackground(el) { el.innerHTML = sky() + plantsLeft() + plantsRight(); }

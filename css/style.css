@@ -55,9 +55,14 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 /* ---------- Start ---------- */
 .title {
   margin: 0;
-  font-size: clamp(28px, 6vmin, 56px);
+  font-size: clamp(22px, 4.6vmin, 42px);
+  transform: translate(min(24vw, 290px, calc(50vw - 50% - 14px)), -5vmin);
   font-weight: 800;
   letter-spacing: 0.02em;
+  background: rgba(255,255,255,.85);
+  padding: .2em .8em;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(30,42,74,.12);
 }
 
 /* ---------- Background ---------- */
@@ -72,6 +77,11 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 .smoke circle:nth-child(2) { animation-delay: 2.3s; }
 .smoke circle:nth-child(3) { animation-delay: 4.6s; }
 
+.sun-rays { animation: spin 40s linear infinite; }
+.cloud { animation: drift 28s ease-in-out infinite; }
+.c2 { animation-duration: 36s; animation-delay: -12s; }
+.c3 { animation-duration: 32s; animation-delay: -20s; }
+
 .ptero-fly { animation: glide 9s ease-in-out infinite; }
 .p2 .ptero-fly { animation-duration: 12s; animation-delay: -4s; }
 .p3 .ptero-fly { animation-duration: 10s; animation-delay: -7s; }
@@ -81,7 +91,7 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 /* ---------- Dinosaur ---------- */
 .dino-holder { display: block; position: relative; }
 .dino-holder .dino { width: 100%; height: auto; overflow: visible; display: block; }
-.dino-holder.start { width: clamp(180px, 40vmin, 340px); }
+.dino-holder.start { width: clamp(180px, 40vmin, 340px); transform: translate(-12vmin, 5vmin); }
 .dino-holder.game { width: clamp(170px, 36vmin, 320px); }
 .dino-holder.done { width: clamp(160px, 34vmin, 300px); }
 
@@ -100,7 +110,10 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 .dino.talking .dino-mouth { animation: talk-mouth .35s ease-in-out infinite alternate; }
 .dino.talking[data-mouth="M"] .dino-mouth { animation: hum .08s linear infinite alternate; }
 .dino.happy { animation: hop .45s ease-out 2; }
-.dino.hmm .dino-head { animation: tilt .9s ease-in-out; }
+.dino-frown { display: none; }
+.dino.hmm .dino-frown { display: inline; }
+.dino.hmm:not(.talking) .dino-mouth { display: none; }
+.dino.hmm .dino-head { animation: shake-no .9s ease-in-out; }
 .dino-holder.start .dino, .dino-holder.done .dino { animation: hop .6s ease-in-out infinite alternate; }
 .dino-holder.start .dino { animation-duration: 1.2s; }
 
@@ -203,9 +216,15 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 @keyframes talk-head { from { transform: rotate(0deg); } to { transform: rotate(-5deg); } }
 @keyframes talk-mouth { from { transform: scale(1); } to { transform: scale(1.18); } }
 @keyframes hum { from { transform: translateY(0); } to { transform: translateY(1px); } }
-@keyframes tilt { 0%,100% { transform: rotate(0); } 30%,70% { transform: rotate(8deg); } }
+@keyframes shake-no {
+  0%,100% { transform: rotate(0) translateX(0); }
+  15% { transform: rotate(-9deg) translateX(-4px); } 35% { transform: rotate(9deg) translateX(4px); }
+  55% { transform: rotate(-9deg) translateX(-4px); } 75% { transform: rotate(7deg) translateX(3px); }
+}
 @keyframes blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 @keyframes smoke { 0% { transform: translate(0,0) scale(.6); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(40px,-260px) scale(2.4); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(60px); } }
 @keyframes glide { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-60px,18px); } }
 @keyframes flap { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(-.6); } }
 @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }

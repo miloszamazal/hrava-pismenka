@@ -70,7 +70,7 @@ var NajdiPismenko = (function () {
       state.firstTry = false;
       Sound.tryAgain();
       state.ui.markWrong(btn);
-      later(replay, 800);
+      later(replay, 1000);
     }
   }
 

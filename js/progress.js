@@ -1,0 +1,46 @@
+// Progress storage. Data stays only in this browser on this device (localStorage).
+// Every access is wrapped in try/catch: storage can be disabled or full.
+var Progress = (function () {
+  var KEY = 'hrava-pismenka-v1';
+
+  function empty() { return { letters: {}, rounds: 0 }; }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return empty();
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return empty();
+      return { letters: d.letters || {}, rounds: d.rounds || 0 };
+    } catch (e) {
+      return empty();
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+  }
+
+  var data = load();
+
+  function stats(letter) {
+    if (!data.letters[letter]) data.letters[letter] = { ok: 0, miss: 0 };
+    return data.letters[letter];
+  }
+
+  return {
+    // firstTry = the child found the letter without a mistake
+    record: function (letter, firstTry) {
+      var s = stats(letter);
+      if (firstTry) s.ok++; else s.miss++;
+      save();
+    },
+    finishRound: function () { data.rounds++; save(); },
+    // Higher weight = letter is asked more often (more mistakes, less practice)
+    weight: function (letter) {
+      var s = data.letters[letter] || { ok: 0, miss: 0 };
+      return Math.max(1, 2 + s.miss * 2 - s.ok * 0.5);
+    },
+    get: function () { return data; }
+  };
+})();

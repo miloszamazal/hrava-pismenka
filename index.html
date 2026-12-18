@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF4DC">
+  <title>Hravá písmenka</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+
+    <!-- Start screen -->
+    <section id="screen-start" class="screen active" aria-label="Úvod">
+      <h1 class="title">Hravá písmenka</h1>
+      <div class="start-letters" aria-hidden="true"><span>A</span><span>M</span><span>O</span></div>
+      <button id="btn-play" class="round-btn play" aria-label="Hrát">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </section>
+
+    <!-- Game screen -->
+    <section id="screen-game" class="screen" aria-label="Najdi písmenko">
+      <header class="bar">
+        <button id="btn-home" class="icon-btn" aria-label="Domů">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>
+        </button>
+        <div id="stars" class="stars" aria-label="Hvězdičky"></div>
+      </header>
+
+      <button id="btn-listen" class="round-btn listen" aria-label="Pustit hlásku znovu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      </button>
+
+      <div id="choices" class="choices"></div>
+    </section>
+
+    <!-- End of round -->
+    <section id="screen-done" class="screen" aria-label="Hotovo">
+      <div id="done-stars" class="done-stars"></div>
+      <div class="done-buttons">
+        <button id="btn-again" class="round-btn play" aria-label="Hrát znovu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+        </button>
+        <button id="btn-done-home" class="icon-btn" aria-label="Domů">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/progress.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/games/najdi-pismenko.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

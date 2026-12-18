@@ -34,11 +34,14 @@ var Sound = (function () {
     o.stop(t + dur + 0.05);
   }
 
-  function speak(letter) {
+  function speak(letter, onStart, onEnd) {
     var s = window.speechSynthesis;
-    if (!s || typeof SpeechSynthesisUtterance === 'undefined') return;
+    if (!s || typeof SpeechSynthesisUtterance === 'undefined') { onEnd(); return; }
     s.cancel();
     var u = new SpeechSynthesisUtterance(FALLBACK[letter] || letter.toLowerCase());
+    u.onstart = onStart;
+    u.onend = onEnd;
+    u.onerror = onEnd;
     u.lang = 'cs-CZ';
     var voices = s.getVoices() || [];
     for (var i = 0; i < voices.length; i++) {
@@ -48,25 +51,43 @@ var Sound = (function () {
     s.speak(u);
   }
 
+  var currentEnd = null;
+
   function stop() {
     if (current) { try { current.pause(); } catch (e) {} current = null; }
     if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (currentEnd) { var f = currentEnd; currentEnd = null; f(); }
   }
 
-  function playLetter(letter) {
+  // hooks.start / hooks.end: called when the sound really starts and when it stops
+  // (used to move the dinosaur's mouth).
+  function playLetter(letter, hooks) {
     stop();
+    hooks = hooks || {};
     var a = new Audio('audio/' + letter.toLowerCase() + '.mp3');
-    var fellBack = false;
+    var fellBack = false, started = false, ended = false;
     current = a;
+    function onStart() { if (!started) { started = true; if (hooks.start) hooks.start(); } }
+    function onEnd() {
+      if (ended) return;
+      ended = true;
+      if (currentEnd === onEnd) currentEnd = null;
+      if (hooks.end) hooks.end();
+    }
+    currentEnd = onEnd;
     function fallback() {
       if (fellBack || current !== a) return;
       fellBack = true;
-      speak(letter);
+      speak(letter, onStart, onEnd);
     }
+    a.addEventListener('playing', onStart);
+    a.addEventListener('ended', onEnd);
     a.addEventListener('error', fallback, { once: true });
     var p = a.play();
     if (p && p.catch) {
-      p.catch(function (e) { if (!e || e.name !== 'NotAllowedError') fallback(); });
+      p.catch(function (e) {
+        if (e && e.name === 'NotAllowedError') onEnd(); else fallback();
+      });
     }
   }
 

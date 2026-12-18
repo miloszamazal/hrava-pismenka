@@ -76,8 +76,11 @@ var NajdiPismenko = (function () {
 
   function replay() {
     if (!state || !state.target) return;
-    Sound.playLetter(state.target);
-    state.ui.pulseListen();
+    var ui = state.ui, letter = state.target;
+    Sound.playLetter(letter, {
+      start: function () { ui.talk(letter); },
+      end: function () { ui.quiet(); }
+    });
   }
 
   function finish() {

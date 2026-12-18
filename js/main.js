@@ -4,6 +4,22 @@
 
   function $(id) { return document.getElementById(id); }
 
+  // Background and the dinosaur in every place marked data-dino.
+  Scene.mountBackground($('bg'));
+  var holders = document.querySelectorAll('[data-dino]');
+  for (var h = 0; h < holders.length; h++) holders[h].insertAdjacentHTML('afterbegin', Scene.dinoSVG());
+
+  var talkTimer = null;
+  function gameDino() { return document.querySelector('#btn-listen .dino'); }
+
+  function react(cls, ms) {
+    var d = gameDino();
+    d.classList.remove('happy', 'hmm');
+    void d.getBoundingClientRect(); // restart animation
+    d.classList.add(cls);
+    setTimeout(function () { d.classList.remove(cls); }, ms);
+  }
+
   function show(id) {
     var screens = document.querySelectorAll('.screen');
     for (var i = 0; i < screens.length; i++) screens[i].classList.toggle('active', screens[i].id === id);
@@ -35,18 +51,29 @@
       var all = $('choices').querySelectorAll('.letter');
       for (var i = 0; i < all.length; i++) if (all[i] !== btn) all[i].classList.add('dim');
       btn.classList.add('correct');
+      react('happy', 900);
     },
 
     markWrong: function (btn) {
       btn.classList.add('wrong');
       setTimeout(function () { btn.classList.add('used'); }, 450);
+      react('hmm', 900);
     },
 
-    pulseListen: function () {
-      var b = $('btn-listen');
-      b.classList.remove('playing');
-      void b.offsetWidth; // restart animation
-      b.classList.add('playing');
+    // The dinosaur "says" the sound: mouth shape of the letter + talking animation.
+    talk: function (letter) {
+      var d = gameDino();
+      clearTimeout(talkTimer);
+      d.setAttribute('data-mouth', letter);
+      d.classList.add('talking');
+      talkTimer = setTimeout(ui.quiet, 3000); // safety: never keep talking forever
+    },
+
+    quiet: function () {
+      var d = gameDino();
+      clearTimeout(talkTimer);
+      d.classList.remove('talking');
+      d.setAttribute('data-mouth', 'rest');
     },
 
     showDone: function (total) {

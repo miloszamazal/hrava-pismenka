@@ -1,0 +1,131 @@
+// Artwork: the little dinosaur guide and the prehistoric background (inline SVG, no image files).
+var Scene = (function () {
+  var OUT = '#24522D'; // outline colour
+
+  // The dinosaur. Mouth shapes per sound: data-mouth="rest|A|O|E|M|L|S" on the <svg>.
+  function dinoSVG() {
+    return '' +
+'<svg class="dino" data-mouth="rest" viewBox="0 0 230 200" aria-hidden="true">' +
+'<g class="dino-body">' +
+  // back plates
+  '<g fill="#FF9F43" stroke="' + OUT + '" stroke-width="4" stroke-linejoin="round">' +
+    '<polygon points="56,118 62,96 76,112"/><polygon points="76,106 86,82 100,102"/><polygon points="100,102 112,80 122,104"/>' +
+  '</g>' +
+  // outline pass, then fill pass (so inner joints have no lines)
+  '<g fill="' + OUT + '" stroke="' + OUT + '" stroke-width="10" stroke-linejoin="round">' +
+    '<path d="M72 150 Q20 162 6 118 Q36 140 74 126 Z"/><ellipse cx="100" cy="138" rx="48" ry="36"/>' +
+    '<rect x="70" y="150" width="24" height="36" rx="11"/><rect x="110" y="150" width="24" height="36" rx="11"/>' +
+    '<path d="M116 124 Q124 92 142 86 L164 102 Q152 122 142 142 Z"/>' +
+  '</g>' +
+  '<g fill="#6CC36B">' +
+    '<path d="M72 150 Q20 162 6 118 Q36 140 74 126 Z"/><ellipse cx="100" cy="138" rx="48" ry="36"/>' +
+    '<rect x="70" y="150" width="24" height="36" rx="11"/><rect x="110" y="150" width="24" height="36" rx="11"/>' +
+    '<path d="M116 124 Q124 92 142 86 L164 102 Q152 122 142 142 Z"/>' +
+  '</g>' +
+  '<ellipse cx="112" cy="148" rx="26" ry="20" fill="#D4EE9A"/>' +
+  '<g fill="#58AC5A"><circle cx="78" cy="122" r="6"/><circle cx="92" cy="112" r="4"/><circle cx="66" cy="136" r="4"/></g>' +
+  '<g fill="#D4EE9A"><ellipse cx="82" cy="184" rx="12" ry="4"/><ellipse cx="122" cy="184" rx="12" ry="4"/></g>' +
+  '<ellipse class="dino-arm" cx="140" cy="140" rx="10" ry="6" fill="#6CC36B" stroke="' + OUT + '" stroke-width="4" transform="rotate(30 140 140)"/>' +
+'</g>' +
+'<g class="dino-head">' +
+  '<g fill="#FF9F43" stroke="' + OUT + '" stroke-width="4" stroke-linejoin="round">' +
+    '<polygon points="122,46 128,24 142,38"/><polygon points="140,36 152,16 162,36"/>' +
+  '</g>' +
+  '<g fill="' + OUT + '" stroke="' + OUT + '" stroke-width="10"><circle cx="150" cy="72" r="40"/><ellipse cx="182" cy="90" rx="34" ry="24"/></g>' +
+  '<g fill="#6CC36B"><circle cx="150" cy="72" r="40"/><ellipse cx="182" cy="90" rx="34" ry="24"/></g>' +
+  '<ellipse cx="164" cy="98" rx="8" ry="5" fill="#FF9AA2" opacity=".8"/>' +
+  '<circle cx="206" cy="80" r="2.6" fill="' + OUT + '"/>' +
+  '<g class="dino-eye">' +
+    '<circle cx="156" cy="62" r="13" fill="#fff" stroke="' + OUT + '" stroke-width="3.5"/>' +
+    '<circle cx="159" cy="63" r="7" fill="#1E2A4A"/><circle cx="162" cy="59" r="2.6" fill="#fff"/>' +
+  '</g>' +
+  '<g transform="translate(188 98) scale(1.45) translate(-194 -101)"><g class="dino-mouth" stroke="' + OUT + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path class="m m-rest" d="M180 99 Q192 108 206 98" fill="none"/>' +
+    '<g class="m m-A"><ellipse cx="194" cy="103" rx="11" ry="10" fill="#7A1F2B"/><ellipse cx="194" cy="108" rx="6" ry="3.5" fill="#FF6F7D" stroke="none"/></g>' +
+    '<ellipse class="m m-O" cx="194" cy="102" rx="6.5" ry="8.5" fill="#7A1F2B"/>' +
+    '<ellipse class="m m-E" cx="194" cy="102" rx="12" ry="5" fill="#7A1F2B"/>' +
+    '<g class="m m-L"><ellipse cx="194" cy="102" rx="9" ry="7" fill="#7A1F2B"/><ellipse cx="194" cy="97.5" rx="5" ry="2.6" fill="#FF6F7D" stroke="none"/></g>' +
+    '<g class="m m-S"><rect x="182" y="97" width="24" height="9" rx="4" fill="#fff"/><path d="M182 101.5 H206" stroke-width="2"/></g>' +
+    '<path class="m m-M" d="M182 101 Q194 104 206 101" fill="none" stroke-width="4.5"/>' +
+  '</g></g>' +
+'</g>' +
+'</svg>';
+  }
+
+  // Horsetail (přeslička): segmented stem with whorls of thin leaves and a cone on top.
+  function horsetail(x, height, scale) {
+    var s = '', top = 500 - height, seg = 34 * scale;
+    s += '<rect x="' + (x - 5 * scale) + '" y="' + top + '" width="' + (10 * scale) + '" height="' + height + '" rx="' + 4 * scale + '" fill="#6FA85A"/>';
+    for (var y = 500 - seg; y > top + seg * 0.6; y -= seg) {
+      s += '<rect x="' + (x - 6 * scale) + '" y="' + (y - 2) + '" width="' + (12 * scale) + '" height="4" fill="#3E6E36"/>';
+      var len = 26 * scale * (0.5 + (y - top) / height * 0.6);
+      for (var k = -3; k <= 3; k++) {
+        if (k === 0) continue;
+        var dx = (k < 0 ? -1 : 1) * len, dy = len * 0.55 + Math.abs(k) * 3;
+        s += '<path d="M' + x + ' ' + y + ' q' + dx * 0.5 + ' ' + (-dy * 0.1) + ' ' + dx + ' ' + dy * (Math.abs(k) / 3) + '" stroke="#4E8A43" stroke-width="' + 2 * scale + '" fill="none" stroke-linecap="round"/>';
+      }
+    }
+    s += '<ellipse cx="' + x + '" cy="' + (top - 6 * scale) + '" rx="' + 7 * scale + '" ry="' + 14 * scale + '" fill="#A0703F" stroke="#6E4A28" stroke-width="2"/>';
+    return s;
+  }
+
+  // Tree fern: trunk with arching fronds.
+  function fern(x, height) {
+    var top = 500 - height, s = '';
+    s += '<path d="M' + (x - 9) + ' 500 Q' + (x - 4) + ' ' + (top + height / 2) + ' ' + (x - 2) + ' ' + top + ' L' + (x + 6) + ' ' + top + ' Q' + (x + 6) + ' ' + (top + height / 2) + ' ' + (x + 11) + ' 500 Z" fill="#8C6239"/>';
+    var fronds = [[-120, 40], [-80, -10], [-30, -40], [30, -40], [80, -10], [120, 40]];
+    fronds.forEach(function (f) {
+      var ex = x + f[0], ey = top + f[1] + 30, cx = x + f[0] * 0.4, cy = top - 50;
+      s += '<path d="M' + (x + 2) + ' ' + top + ' Q' + cx + ' ' + cy + ' ' + ex + ' ' + ey + '" stroke="#4E8A43" stroke-width="7" fill="none" stroke-linecap="round"/>';
+      for (var t = 0.2; t < 0.95; t += 0.12) {
+        var px = (1 - t) * (1 - t) * (x + 2) + 2 * (1 - t) * t * cx + t * t * ex;
+        var py = (1 - t) * (1 - t) * top + 2 * (1 - t) * t * cy + t * t * ey;
+        var l = 22 * (1 - t * 0.6);
+        s += '<path d="M' + px + ' ' + py + ' l' + (-l * 0.4) + ' ' + l + ' M' + px + ' ' + py + ' l' + (l * 0.4) + ' ' + l + '" stroke="#5E9C4E" stroke-width="4" stroke-linecap="round"/>';
+      }
+    });
+    return s;
+  }
+
+  function ptero(x, y, sc, cls) {
+    return '<g class="ptero ' + cls + '" transform="translate(' + x + ' ' + y + ') scale(' + sc + ')">' +
+      '<g class="ptero-fly"><g class="ptero-wings">' +
+      '<path d="M0 0 Q-22 -18 -46 -6 Q-26 -6 -8 6 Z"/><path d="M0 0 Q22 -18 46 -6 Q26 -6 8 6 Z"/>' +
+      '</g><path d="M-4 -4 L18 -10 L6 2 Z M-2 -4 L-14 -12 L-6 -2 Z"/><ellipse cx="0" cy="2" rx="6" ry="9"/></g></g>';
+  }
+
+  function sky() {
+    return '' +
+'<svg class="bg-sky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD29A"/><stop offset=".65" stop-color="#FFF1D6"/></linearGradient></defs>' +
+  '<rect width="1600" height="1000" fill="url(#sky)"/>' +
+  '<circle cx="640" cy="230" r="80" fill="#FFE7A6"/>' +
+  '<path d="M0 700 L180 560 L330 650 L520 520 L700 640 L880 560 L1050 660 L1250 540 L1420 640 L1600 580 V1000 H0Z" fill="#EBCFA6"/>' +
+  '<g class="smoke" fill="#D9CFC4">' +
+    '<circle cx="965" cy="400" r="26"/><circle cx="985" cy="400" r="20"/><circle cx="955" cy="400" r="18"/>' +
+  '</g>' +
+  '<path d="M780 740 L935 440 L1000 440 L1170 740 Z" fill="#B57B5B"/>' +
+  '<path d="M935 440 Q968 456 1000 440 L1010 462 Q968 476 926 460 Z" fill="#FF7A45"/>' +
+  '<path d="M955 466 Q948 520 930 560 Q960 520 975 470 Z" fill="#FF9F43" opacity=".9"/>' +
+  '<path d="M0 800 Q300 720 600 790 T1200 780 T1600 770 V1000 H0Z" fill="#CFE3A3"/>' +
+  '<path d="M0 880 Q400 840 800 870 T1600 860 V1000 H0Z" fill="#A9D47F"/>' +
+  '<g fill="#8A6A86" opacity=".75">' +
+    ptero(700, 260, 0.9, 'p1') + ptero(880, 190, 0.6, 'p2') + ptero(1010, 300, 0.45, 'p3') +
+  '</g>' +
+'</svg>';
+  }
+
+  function plantsLeft() {
+    return '<svg class="bg-plants left" viewBox="0 0 300 500" preserveAspectRatio="xMinYMax meet" aria-hidden="true">' +
+      horsetail(40, 420, 1.1) + horsetail(105, 330, 1) + horsetail(160, 250, 0.85) + horsetail(205, 170, 0.7) + '</svg>';
+  }
+
+  function plantsRight() {
+    return '<svg class="bg-plants right" viewBox="0 0 300 500" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">' +
+      fern(190, 300) + horsetail(270, 380, 1) + horsetail(110, 200, 0.75) + '</svg>';
+  }
+
+  function mountBackground(el) { el.innerHTML = sky() + plantsLeft() + plantsRight(); }
+
+  return { dinoSVG: dinoSVG, mountBackground: mountBackground };
+})();

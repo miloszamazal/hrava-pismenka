@@ -77,16 +77,47 @@
       d.setAttribute('data-mouth', 'rest');
     },
 
-    showDone: function (total) {
+    showDone: function (total, fresh) {
       var box = $('done-stars');
       stars(box, total, total);
       var s = box.querySelectorAll('.star');
       for (var i = 0; i < s.length; i++) s[i].style.animationDelay = (i * 0.12) + 's';
+      $('new-letters').innerHTML = '';
+      $('screen-done').classList.toggle('has-new', !!(fresh && fresh.length));
       show('screen-done');
       document.querySelector('.dino-holder.done .dino').classList.add('happy');
       confetti(true);
+      if (fresh && fresh.length) introduce(fresh);
     }
   };
+
+  // A new letter group was unlocked: after the fanfare the dinosaur presents each new letter.
+  var doneTimers = [];
+  function clearDone() { doneTimers.forEach(clearTimeout); doneTimers = []; }
+  function introduce(fresh) {
+    var box = $('new-letters');
+    box.innerHTML = fresh.map(function (l, i) {
+      return '<span class="new-letter" style="animation-delay:' + (0.3 + i * 0.12) + 's">' + l + '</span>';
+    }).join('');
+    var cards = box.querySelectorAll('.new-letter');
+    var d = document.querySelector('.dino-holder.done .dino');
+    fresh.forEach(function (l, i) {
+      doneTimers.push(setTimeout(function () {
+        for (var k = 0; k < cards.length; k++) cards[k].classList.toggle('say', k === i);
+        d.classList.remove('happy');
+        d.setAttribute('data-mouth', l);
+        Sound.playLetter(l, {
+          start: function () { d.classList.add('talking'); },
+          end: function () { d.classList.remove('talking'); }
+        });
+      }, 3800 + i * 1300));
+    });
+    doneTimers.push(setTimeout(function () {
+      for (var k = 0; k < cards.length; k++) cards[k].classList.remove('say');
+      d.setAttribute('data-mouth', 'rest');
+      d.classList.add('happy');
+    }, 3800 + fresh.length * 1300));
+  }
 
   // Little stars bursting out of the dinosaur.
   function sparkles(holder, n) {
@@ -124,6 +155,7 @@
   }
 
   function play() {
+    clearDone();
     confetti(false);
     Sound.unlock();
     show('screen-game');
@@ -131,6 +163,7 @@
   }
 
   function home() {
+    clearDone();
     confetti(false);
     NajdiPismenko.stop();
     show('screen-start');

@@ -54,6 +54,14 @@ var Scene = (function () {
     '<g class="m m-L"><ellipse cx="194" cy="102" rx="9" ry="7" fill="#7A1F2B"/><ellipse cx="194" cy="97.5" rx="5" ry="2.6" fill="#FF6F7D" stroke="none"/></g>' +
     '<g class="m m-S"><rect x="182" y="97" width="24" height="9" rx="4" fill="#fff"/><path d="M182 101.5 H206" stroke-width="2"/></g>' +
     '<path class="m m-M" d="M182 101 Q194 104 206 101" fill="none" stroke-width="4.5"/>' +
+    // group 2: I wide smile with upper teeth, U small pout, P pressed puffy lips,
+    // T tongue tip behind teeth, J open with raised tongue, V upper teeth on lower lip
+    '<g class="m m-I"><path d="M179 97 Q194 109 209 97 Z" fill="#7A1F2B"/><path d="M183 97.6 H205 V100.6 Q194 102 183 100.6 Z" fill="#fff" stroke-width="1.5"/></g>' +
+    '<circle class="m m-U" cx="194" cy="102" r="4.2" fill="#7A1F2B" stroke-width="5"/>' +
+    '<g class="m m-P"><ellipse cx="194" cy="101.5" rx="10" ry="5" fill="#E86B7A"/><path d="M185 101.5 H203" stroke-width="2.5"/></g>' +
+    '<g class="m m-T"><ellipse cx="194" cy="102" rx="9" ry="6" fill="#7A1F2B"/><rect x="187" y="96.5" width="14" height="3.5" rx="1.5" fill="#fff" stroke-width="1.5"/><ellipse cx="194" cy="101.5" rx="4" ry="2" fill="#FF6F7D" stroke="none"/></g>' +
+    '<g class="m m-J"><ellipse cx="194" cy="102" rx="11" ry="6.5" fill="#7A1F2B"/><ellipse cx="194" cy="104" rx="7" ry="3" fill="#FF6F7D" stroke="none"/></g>' +
+    '<g class="m m-V"><ellipse cx="194" cy="101" rx="10" ry="4.5" fill="#7A1F2B"/><rect x="186" y="96.5" width="16" height="5" rx="2" fill="#fff" stroke-width="1.5"/><path d="M185 104.5 Q194 108 203 104.5" stroke="#E86B7A" stroke-width="3.5" fill="none"/></g>' +
     // big happy grin (correct answer, celebration)
     '<g class="m m-happy"><path d="M180 96 Q194 100 209 95 Q207 114 194 114 Q181 114 180 96 Z" fill="#7A1F2B"/>' +
       '<path d="M186 109 Q194 104 202 109 Q198 113 194 113 Q189 113 186 109 Z" fill="#FF6F7D" stroke="none"/></g>' +

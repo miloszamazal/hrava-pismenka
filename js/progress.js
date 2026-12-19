@@ -3,7 +3,7 @@
 var Progress = (function () {
   var KEY = 'hrava-pismenka-v1';
 
-  function empty() { return { letters: {}, rounds: 0 }; }
+  function empty() { return { letters: {}, rounds: 0, unlocked: 1 }; }
 
   function load() {
     try {
@@ -11,7 +11,7 @@ var Progress = (function () {
       if (!raw) return empty();
       var d = JSON.parse(raw);
       if (!d || typeof d !== 'object') return empty();
-      return { letters: d.letters || {}, rounds: d.rounds || 0 };
+      return { letters: d.letters || {}, rounds: d.rounds || 0, unlocked: d.unlocked || 1 };
     } catch (e) {
       return empty();
     }
@@ -41,6 +41,10 @@ var Progress = (function () {
       var s = data.letters[letter] || { ok: 0, miss: 0 };
       return Math.max(1, 2 + s.miss * 2 - s.ok * 0.5);
     },
+    // How many times the letter was found on the first try.
+    firstTries: function (letter) { return (data.letters[letter] || { ok: 0 }).ok; },
+    unlocked: function () { return data.unlocked || 1; },
+    setUnlocked: function (n) { data.unlocked = n; save(); },
     get: function () { return data; }
   };
 })();

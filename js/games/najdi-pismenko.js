@@ -1,9 +1,39 @@
 // Game "Najdi písmenko": a sound plays, the child taps the matching letter.
 // No penalty for a mistake: the wrong card fades out and the sound plays again.
 var NajdiPismenko = (function () {
-  var LETTERS = ['A', 'O', 'E', 'M', 'L', 'S'];
+  // Letter groups in primer order. The next group unlocks when every letter of the newest
+  // unlocked group was found on the first try MASTERY times.
+  var GROUPS = [
+    ['A', 'O', 'E', 'M', 'L', 'S'],
+    ['I', 'U', 'P', 'T', 'J', 'V']
+  ];
+  var MASTERY = 3;
   var ROUND = 5;     // tasks per round
   var CHOICES = 3;   // letter cards per task
+
+  function unlocked() { return Math.min(Math.max(Progress.unlocked(), 1), GROUPS.length); }
+  function newest() { return GROUPS[unlocked() - 1]; }
+  function letters() {
+    var out = [];
+    for (var g = 0; g < unlocked(); g++) out = out.concat(GROUPS[g]);
+    return out;
+  }
+  // Letters of the newest group come more often until they are mastered.
+  function weight(l) {
+    var w = Progress.weight(l);
+    if (unlocked() > 1 && newest().indexOf(l) >= 0 && Progress.firstTries(l) < MASTERY) w *= 2.5;
+    return w;
+  }
+
+  // Returns the newly unlocked letters, or null.
+  function checkUnlock() {
+    var n = unlocked();
+    if (n >= GROUPS.length) return null;
+    var done = newest().every(function (l) { return Progress.firstTries(l) >= MASTERY; });
+    if (!done) return null;
+    Progress.setUnlocked(n + 1);
+    return GROUPS[n];
+  }
 
   var state = null;
   var timers = [];
@@ -22,11 +52,11 @@ var NajdiPismenko = (function () {
 
   // Weighted pick (letters with more mistakes come more often), never the same letter twice in a row.
   function pickTargets() {
-    var out = [];
+    var out = [], all = letters();
     for (var n = 0; n < ROUND; n++) {
-      var pool = LETTERS.filter(function (l) { return l !== out[out.length - 1]; });
+      var pool = all.filter(function (l) { return l !== out[out.length - 1]; });
       var total = 0;
-      var w = pool.map(function (l) { var x = Progress.weight(l); total += x; return x; });
+      var w = pool.map(function (l) { var x = weight(l); total += x; return x; });
       var r = Math.random() * total;
       for (var i = 0; i < pool.length; i++) {
         r -= w[i];
@@ -49,7 +79,7 @@ var NajdiPismenko = (function () {
     state.target = state.targets[state.i];
     state.firstTry = true;
     state.locked = false;
-    var others = shuffle(LETTERS.filter(function (l) { return l !== state.target; })).slice(0, CHOICES - 1);
+    var others = shuffle(letters().filter(function (l) { return l !== state.target; })).slice(0, CHOICES - 1);
     state.ui.renderChoices(shuffle([state.target].concat(others)), pick);
     later(replay, 450);
   }
@@ -85,8 +115,9 @@ var NajdiPismenko = (function () {
 
   function finish() {
     Progress.finishRound();
+    var fresh = checkUnlock();
     Sound.celebrate();
-    state.ui.showDone(ROUND);
+    state.ui.showDone(ROUND, fresh);
     state = null;
   }
 
@@ -95,6 +126,13 @@ var NajdiPismenko = (function () {
     Sound.stop();
     state = null;
   }
+
+  // Parent shortcut: ?skupina=2 in the address unlocks letter groups up to 2 (1 = back to the first group).
+  function applyUrlGroup() {
+    var m = /[?&]skupina=(\d+)/.exec(location.search);
+    if (m) Progress.setUnlocked(Math.min(Math.max(parseInt(m[1], 10), 1), GROUPS.length));
+  }
+  applyUrlGroup();
 
   return { start: start, replay: replay, stop: stop };
 })();

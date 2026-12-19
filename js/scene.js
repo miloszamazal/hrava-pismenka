@@ -40,6 +40,8 @@ var Scene = (function () {
     '<path d="M140 46 L170 54"/>' +
     '<path d="M182 106 Q194 98 206 106" stroke-width="3.5"/>' +
   '</g>' +
+  // closed smiling eye "^" for joy
+  '<path class="dino-happy-eye" d="M144 66 Q156 50 168 66" stroke="' + OUT + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
   '<g class="dino-eye">' +
     '<circle cx="156" cy="62" r="13" fill="#fff" stroke="' + OUT + '" stroke-width="3.5"/>' +
     '<circle cx="159" cy="63" r="7" fill="#1E2A4A"/><circle cx="162" cy="59" r="2.6" fill="#fff"/>' +
@@ -52,6 +54,9 @@ var Scene = (function () {
     '<g class="m m-L"><ellipse cx="194" cy="102" rx="9" ry="7" fill="#7A1F2B"/><ellipse cx="194" cy="97.5" rx="5" ry="2.6" fill="#FF6F7D" stroke="none"/></g>' +
     '<g class="m m-S"><rect x="182" y="97" width="24" height="9" rx="4" fill="#fff"/><path d="M182 101.5 H206" stroke-width="2"/></g>' +
     '<path class="m m-M" d="M182 101 Q194 104 206 101" fill="none" stroke-width="4.5"/>' +
+    // big happy grin (correct answer, celebration)
+    '<g class="m m-happy"><path d="M180 96 Q194 100 209 95 Q207 114 194 114 Q181 114 180 96 Z" fill="#7A1F2B"/>' +
+      '<path d="M186 109 Q194 104 202 109 Q198 113 194 113 Q189 113 186 109 Z" fill="#FF6F7D" stroke="none"/></g>' +
   '</g></g>' +
 '</g>' +
 '</svg>';

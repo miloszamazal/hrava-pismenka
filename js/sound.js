@@ -17,6 +17,18 @@ var Sound = (function () {
     return ctx;
   }
 
+  // All effects go through one compressor so overlapping sounds never clip.
+  var master = null;
+  function out(c) {
+    if (!master) {
+      master = c.createDynamicsCompressor();
+      master.threshold.value = -14; master.knee.value = 10; master.ratio.value = 6;
+      master.attack.value = 0.003; master.release.value = 0.2;
+      master.connect(c.destination);
+    }
+    return master;
+  }
+
   function tone(freq, start, dur, type, gain) {
     var c = audioCtx();
     if (!c) return;
@@ -29,9 +41,90 @@ var Sound = (function () {
     g.gain.linearRampToValueAtTime(gain || 0.2, t + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g);
-    g.connect(c.destination);
+    g.connect(out(c));
     o.start(t);
     o.stop(t + dur + 0.05);
+  }
+
+  // Bell: a few inharmonic partials with a long ringing decay.
+  function bell(freq, start, vol) {
+    var c = audioCtx();
+    if (!c) return;
+    var t = c.currentTime + start;
+    [[1, 1], [2.0, 0.45], [3.01, 0.22], [4.17, 0.12], [5.43, 0.06]].forEach(function (p) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq * p[0];
+      var dur = 1.3 / p[0] + 0.2;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol * p[1], t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(out(c));
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+  }
+
+  // Short glittering run of very high notes.
+  function sparkle(start) {
+    [2637, 3136, 3951, 4699].forEach(function (f, i) { tone(f, start + i * 0.05, 0.25, 'sine', 0.05); });
+  }
+
+  // Trumpet-like note: sawtooth through a low-pass filter with soft attack and vibrato.
+  function brass(freq, start, dur, vol) {
+    var c = audioCtx();
+    if (!c) return;
+    var t = c.currentTime + start;
+    var o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    var lfo = c.createOscillator(), lg = c.createGain();
+    o.type = 'sawtooth';
+    o.frequency.value = freq;
+    lfo.frequency.value = 5.5; lg.gain.value = freq * 0.006;
+    lfo.connect(lg); lg.connect(o.frequency);
+    f.type = 'lowpass'; f.Q.value = 1;
+    f.frequency.setValueAtTime(freq * 1.5, t);
+    f.frequency.linearRampToValueAtTime(freq * 5, t + 0.06);
+    f.frequency.linearRampToValueAtTime(freq * 3, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.04);
+    g.gain.setValueAtTime(vol * 0.85, t + Math.max(0.05, dur - 0.06));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.12);
+    o.connect(f); f.connect(g); g.connect(out(c));
+    o.start(t); lfo.start(t);
+    o.stop(t + dur + 0.2); lfo.stop(t + dur + 0.2);
+  }
+
+  function noiseBuffer(c) {
+    var len = Math.floor(c.sampleRate * 0.2), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+
+  // Snare drum roll from short noise bursts, getting louder.
+  function roll(start, dur) {
+    var c = audioCtx();
+    if (!c) return;
+    var buf = noiseBuffer(c);
+    for (var x = 0; x < dur; x += 0.045) {
+      var t = c.currentTime + start + x;
+      var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = buf; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.8;
+      var v = 0.05 + 0.15 * (x / dur);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      s.connect(f); f.connect(g); g.connect(out(c));
+      s.start(t); s.stop(t + 0.08);
+    }
+  }
+
+  // Low drum hit.
+  function boom(start) {
+    var c = audioCtx();
+    if (!c) return;
+    var t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.4);
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); g.connect(out(c));
+    o.start(t); o.stop(t + 0.7);
   }
 
   function speak(letter, onStart, onEnd) {
@@ -96,18 +189,26 @@ var Sound = (function () {
     unlock: function () { audioCtx(); },
     playLetter: playLetter,
     stop: stop,
+    // Bright two-note "cink" of a small bell.
     success: function () {
-      tone(523, 0, 0.18, 'sine', 0.25);
-      tone(659, 0.1, 0.18, 'sine', 0.25);
-      tone(784, 0.2, 0.35, 'sine', 0.25);
+      bell(1319, 0, 0.28);    // E6
+      bell(1976, 0.11, 0.24);  // B6
+      sparkle(0.22);
     },
     tryAgain: function () {
       tone(392, 0, 0.18, 'triangle', 0.12);
       tone(349, 0.16, 0.28, 'triangle', 0.12);
     },
+    // Victory fanfare: drum roll, trumpet call, final chord and bells.
     celebrate: function () {
-      var notes = [523, 659, 784, 1047, 784, 1047];
-      for (var i = 0; i < notes.length; i++) tone(notes[i], i * 0.12, 0.3, 'sine', 0.22);
+      var c = audioCtx();
+      if (!c) return;
+      roll(0, 0.55);
+      var call = [[392, 0.55, 0.14], [523, 0.7, 0.14], [659, 0.85, 0.14], [784, 1.0, 0.3], [659, 1.32, 0.14], [784, 1.47, 0.7]];
+      call.forEach(function (n) { brass(n[0], n[1], n[2], 0.16); });
+      [523, 659, 784, 1047].forEach(function (f) { brass(f, 2.2, 1.4, 0.1); });
+      boom(2.2);
+      bell(2093, 2.25, 0.25); bell(2637, 2.4, 0.22); bell(3136, 2.55, 0.2);
     }
   };
 })();

@@ -109,13 +109,43 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 .dino.talking .dino-head { animation: talk-head .35s ease-in-out infinite alternate; }
 .dino.talking .dino-mouth { animation: talk-mouth .35s ease-in-out infinite alternate; }
 .dino.talking[data-mouth="M"] .dino-mouth { animation: hum .08s linear infinite alternate; }
-.dino.happy { animation: hop .45s ease-out 2; }
 .dino-frown { display: none; }
 .dino.hmm .dino-frown { display: inline; }
 .dino.hmm:not(.talking) .dino-mouth { display: none; }
 .dino.hmm .dino-head { animation: shake-no .9s ease-in-out; }
-.dino-holder.start .dino, .dino-holder.done .dino { animation: hop .6s ease-in-out infinite alternate; }
-.dino-holder.start .dino { animation-duration: 1.2s; }
+.dino-holder.start .dino { animation: hop 1.2s ease-in-out infinite alternate; }
+
+/* Joy: big grin, smiling eyes, high jump with squash and stretch */
+.dino-happy-eye { display: none; }
+.dino.happy .dino-happy-eye { display: inline; }
+.dino.happy .dino-eye { display: none; }
+.dino.happy .m { display: none; }
+.dino.happy .m-happy { display: inline; }
+.dino.happy { animation: jump .8s cubic-bezier(.3,.7,.4,1) 1; }
+.dino.happy .dino-head { animation: nod .4s ease-in-out 2 alternate; }
+
+/* Victory dance on the end screen */
+.dino-holder.done .dino.happy { animation: dance 1.1s ease-in-out infinite; }
+.dino-holder.done .dino.happy .dino-head { animation: nod .55s ease-in-out infinite alternate; }
+
+.sparkle {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  color: var(--star);
+  pointer-events: none;
+  animation: sparkle .9s ease-out forwards;
+}
+
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.confetti i {
+  position: absolute;
+  top: -5vh;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  animation: fall linear infinite;
+}
 
 .dino-holder.game:active .dino { transform: scale(.96); }
 
@@ -211,6 +241,30 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 @keyframes blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 @keyframes smoke { 0% { transform: translate(0,0) scale(.6); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(40px,-260px) scale(2.4); opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes jump {
+  0% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.12, .86); }
+  45% { transform: translateY(-32%) scale(.92, 1.1); }
+  70% { transform: translateY(0) scale(1.1, .9); }
+  85% { transform: translateY(-6%) scale(.98, 1.03); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes nod { from { transform: rotate(0); } to { transform: rotate(-8deg); } }
+@keyframes dance {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1.08, .92); }
+  25% { transform: translateY(-22%) rotate(-8deg) scale(.95, 1.06); }
+  50% { transform: translateY(0) rotate(0) scale(1.08, .92); }
+  75% { transform: translateY(-22%) rotate(8deg) scale(.95, 1.06); }
+}
+@keyframes sparkle {
+  0% { transform: translate(0, 0) scale(.2) rotate(0); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(180deg); opacity: 0; }
+}
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0); }
+  100% { transform: translateY(115vh) rotate(720deg); }
+}
 @keyframes drift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(60px); } }
 @keyframes glide { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-60px,18px); } }
 @keyframes flap { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(-.6); } }
@@ -223,5 +277,6 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .confetti, .sparkle { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

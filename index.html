@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#3E9BE0">
   <title>Hravá písmenka</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
   <div id="bg" class="bg" aria-hidden="true"></div>
@@ -52,10 +52,19 @@
 
   </main>
 
-  <script src="js/scene.js?v=7"></script>
-  <script src="js/progress.js?v=7"></script>
-  <script src="js/sound.js?v=7"></script>
-  <script src="js/games/najdi-pismenko.js?v=7"></script>
-  <script src="js/main.js?v=7"></script>
+  <!-- Parents only, opened by ?reset=1 in the address -->
+  <div id="reset" class="reset" role="dialog" aria-modal="true" aria-labelledby="reset-text" hidden>
+    <div class="reset-box">
+      <p id="reset-text">Opravdu začít od začátku? Smaže se pokrok na tomto zařízení a skupiny písmen se znovu zamknou.</p>
+      <button id="reset-no">Nechat pokrok</button>
+      <button id="reset-yes" class="danger">Začít od začátku</button>
+    </div>
+  </div>
+
+  <script src="js/scene.js?v=8"></script>
+  <script src="js/progress.js?v=8"></script>
+  <script src="js/sound.js?v=8"></script>
+  <script src="js/games/najdi-pismenko.js?v=8"></script>
+  <script src="js/main.js?v=8"></script>
 </body>
 </html>

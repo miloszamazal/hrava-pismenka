@@ -310,3 +310,11 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 #screen-done.has-new .dino-holder.done { width: clamp(120px, 24vmin, 230px); }
 #screen-done.has-new .done-stars .star { width: min(clamp(48px, 10vmin, 100px), 14vw); height: min(clamp(48px, 10vmin, 100px), 14vw); }
 #screen-done.has-new .round-btn { width: clamp(90px, 18vmin, 150px); height: clamp(90px, 18vmin, 150px); }
+
+/* Parents: reset of the progress (?reset=1) */
+.reset { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(30,42,74,.6); }
+.reset[hidden], .reset [hidden] { display: none; }
+.reset-box { max-width: 440px; padding: 24px; border-radius: 24px; background: #fff; text-align: center; font-size: 20px; line-height: 1.4; }
+.reset-box p { margin: 0 0 20px; }
+.reset-box button { min-height: 64px; margin: 6px; padding: 0 22px; border: 3px solid var(--ink); border-radius: 18px; font-weight: 700; }
+.reset-box .danger { border-color: #B3261E; background: #B3261E; color: #fff; }

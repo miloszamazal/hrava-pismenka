@@ -175,6 +175,21 @@
   $('btn-done-home').addEventListener('click', home);
   $('btn-listen').addEventListener('click', function () { NajdiPismenko.replay(); });
 
+  // Parent shortcut: ?reset=1 asks and then clears the progress on this device.
+  if (/[?&]reset=1(&|$)/.test(location.search)) {
+    // Clean address, so that a reload does not ask again.
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+    var box = $('reset');
+    box.hidden = false;
+    $('reset-yes').addEventListener('click', function () {
+      Progress.reset();
+      $('reset-text').textContent = 'Hotovo. Hra začíná od první skupiny písmen.';
+      $('reset-yes').hidden = true;
+      $('reset-no').textContent = 'Zavřít';
+    });
+    $('reset-no').addEventListener('click', function () { box.hidden = true; });
+  }
+
   // Some browsers load speech voices lazily.
   if (window.speechSynthesis) window.speechSynthesis.getVoices();
 })();

@@ -23,6 +23,9 @@ var Progress = (function () {
 
   var data = load();
 
+  // Another open tab changed the progress (e.g. a reset): take it over instead of overwriting it later.
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) data = load(); });
+
   function stats(letter) {
     if (!data.letters[letter]) data.letters[letter] = { ok: 0, miss: 0 };
     return data.letters[letter];
@@ -45,6 +48,8 @@ var Progress = (function () {
     firstTries: function (letter) { return (data.letters[letter] || { ok: 0 }).ok; },
     unlocked: function () { return data.unlocked || 1; },
     setUnlocked: function (n) { data.unlocked = n; save(); },
+    // Back to the very beginning: no counts, only the first group.
+    reset: function () { data = empty(); save(); },
     get: function () { return data; }
   };
 })();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#3E9BE0">
   <title>Hravá písmenka</title>
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body data-screen="screen-start">
   <div id="bg" class="bg" aria-hidden="true"></div>
@@ -16,9 +16,10 @@
     <section id="screen-start" class="screen active" aria-label="Úvod">
       <h1 class="title">Hravá písmenka</h1>
       <div class="dino-holder start" data-dino></div>
-      <button id="btn-play" class="round-btn play" aria-label="Hrát">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-      </button>
+      <div class="games">
+        <button id="btn-play" class="round-btn play game-letter" aria-label="Najdi písmenko"><span class="game-card">A</span></button>
+        <button id="btn-play-pictures" class="round-btn game-picture" aria-label="Co začíná na…"><span id="pic-game" class="game-card"></span></button>
+      </div>
     </section>
 
     <!-- Game screen -->
@@ -30,7 +31,10 @@
         <div id="stars" class="stars" aria-label="Hvězdičky"></div>
       </header>
 
-      <button id="btn-listen" class="dino-holder game" aria-label="Pustit hlásku znovu" data-dino></button>
+      <div class="guide">
+        <button id="btn-listen" class="dino-holder game" aria-label="Pustit hlásku znovu" data-dino></button>
+        <div id="ask" class="ask"></div>
+      </div>
 
       <div id="choices" class="choices"></div>
     </section>
@@ -71,10 +75,13 @@
     </div>
   </div>
 
-  <script src="js/scene.js?v=10"></script>
-  <script src="js/progress.js?v=10"></script>
-  <script src="js/sound.js?v=10"></script>
-  <script src="js/games/najdi-pismenko.js?v=10"></script>
-  <script src="js/main.js?v=10"></script>
+  <script src="js/scene.js?v=13"></script>
+  <script src="js/pictures.js?v=13"></script>
+  <script src="js/progress.js?v=13"></script>
+  <script src="js/sound.js?v=13"></script>
+  <script src="js/games/round.js?v=13"></script>
+  <script src="js/games/najdi-pismenko.js?v=13"></script>
+  <script src="js/games/co-zacina.js?v=13"></script>
+  <script src="js/main.js?v=13"></script>
 </body>
 </html>

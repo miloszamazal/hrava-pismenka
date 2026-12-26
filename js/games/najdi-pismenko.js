@@ -43,34 +43,9 @@ var NajdiPismenko = (function () {
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
-  function shuffle(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-
-  // Weighted pick (letters with more mistakes come more often), never the same letter twice in a row.
-  function pickTargets() {
-    var out = [], all = letters();
-    for (var n = 0; n < ROUND; n++) {
-      var pool = all.filter(function (l) { return l !== out[out.length - 1]; });
-      var total = 0;
-      var w = pool.map(function (l) { var x = weight(l); total += x; return x; });
-      var r = Math.random() * total;
-      for (var i = 0; i < pool.length; i++) {
-        r -= w[i];
-        if (r <= 0 || i === pool.length - 1) { out.push(pool[i]); break; }
-      }
-    }
-    return out;
-  }
-
   function start(ui) {
     clearTimers();
-    state = { ui: ui, i: 0, targets: pickTargets(), stars: 0, firstTry: true, locked: false, target: null };
+    state = { ui: ui, i: 0, targets: Round.pickTargets(letters(), ROUND, weight), stars: 0, firstTry: true, locked: false, target: null };
     ui.renderStars(ROUND, 0);
     next();
   }
@@ -81,8 +56,8 @@ var NajdiPismenko = (function () {
     state.target = state.targets[state.i];
     state.firstTry = true;
     state.locked = false;
-    var others = shuffle(letters().filter(function (l) { return l !== state.target; })).slice(0, CHOICES - 1);
-    state.ui.renderChoices(shuffle([state.target].concat(others)), pick);
+    var others = Round.shuffle(letters().filter(function (l) { return l !== state.target; })).slice(0, CHOICES - 1);
+    state.ui.renderChoices(Round.shuffle([state.target].concat(others)), pick);
     later(replay, 450);
   }
 
@@ -139,5 +114,5 @@ var NajdiPismenko = (function () {
   // One trophy for every level (letter group) unlocked after the first one.
   function trophies() { return { have: unlocked() - 1, total: GROUPS.length - 1 }; }
 
-  return { start: start, replay: replay, stop: stop, trophies: trophies };
+  return { start: start, replay: replay, stop: stop, trophies: trophies, letters: letters };
 })();

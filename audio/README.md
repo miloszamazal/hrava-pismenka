@@ -5,3 +5,5 @@ Sem patří nahrávky hlásek jako MP3, malými písmeny: 1. skupina `a.mp3`, `o
 Nahrávej samotnou hlásku, ne název písmene: „mmm“, ne „em“. Délka asi 1 sekunda, bez ticha na začátku.
 
 Dokud soubor chybí, hra zkusí hlásku přečíst hlasem prohlížeče. Ten česky není všude a zní nepřirozeně, je to jen náhrada pro zkoušení.
+
+Ve složce `slova/` jsou slova pro hru „Co začíná na…“ (jméno souboru odpovídá obrázku v `js/pictures.js`) a kousky vět `ano.mp3`, `nene.mp3`, `to-neni.mp3`.

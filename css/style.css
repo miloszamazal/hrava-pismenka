@@ -405,3 +405,45 @@ body[data-screen="screen-game"] .trophies { left: calc(max(16px, env(safe-area-i
   70% { opacity: 1; }
   100% { transform: rotate(var(--a)) translateX(20vmin) scale(.3); opacity: 0; }
 }
+
+/* ---------- Two games on the start screen ---------- */
+.games { display: flex; justify-content: center; gap: 6vmin; }
+.game-picture { background: #3B8FE0; }
+.game-card {
+  display: grid;
+  place-items: center;
+  width: 58%;
+  height: 58%;
+  border-radius: 22%;
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(50px, 12vmin, 92px);
+  font-weight: 800;
+  line-height: 1;
+  transform: rotate(-6deg);
+}
+.game-picture .game-card { transform: rotate(6deg); padding: 7%; }
+.round-btn .game-card svg { width: 100%; height: 100%; }
+
+/* ---------- Game "Co začíná na…" ---------- */
+.guide { display: flex; align-items: center; justify-content: center; gap: 3vmin; }
+.ask {
+  display: grid;
+  place-items: center;
+  width: clamp(92px, 21vmin, 180px);
+  height: clamp(104px, 24vmin, 206px);
+  border-radius: 24px;
+  background: #FFC91F;
+  border: 6px solid var(--ink);
+  box-shadow: 0 8px 0 rgba(30,42,74,.25);
+  font-size: clamp(66px, 16vmin, 142px);
+  font-weight: 800;
+  line-height: 1;
+}
+.ask.two { font-size: clamp(46px, 11vmin, 98px); letter-spacing: -.03em; }
+.ask:empty { display: none; }
+.ask.in { animation: pop .5s ease-out; }
+.letter.picture { height: auto; aspect-ratio: 1; padding: 1.2vmin; display: grid; place-items: center; }
+.letter.picture svg { width: 100%; height: 100%; }
+/* While he talks, the frown keeps only the brow. */
+.dino.hmm.talking .dino-frown path:last-child { display: none; }

@@ -127,11 +127,11 @@ var Sound = (function () {
     o.start(t); o.stop(t + 0.7);
   }
 
-  function speak(letter, onStart, onEnd) {
+  function speak(text, rate, onStart, onEnd) {
     var s = window.speechSynthesis;
     if (!s || typeof SpeechSynthesisUtterance === 'undefined') { onEnd(); return; }
     s.cancel();
-    var u = new SpeechSynthesisUtterance(FALLBACK[letter] || letter.toLowerCase());
+    var u = new SpeechSynthesisUtterance(text);
     u.onstart = onStart;
     u.onend = onEnd;
     u.onerror = onEnd;
@@ -140,38 +140,44 @@ var Sound = (function () {
     for (var i = 0; i < voices.length; i++) {
       if (/^cs/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
     }
-    u.rate = 0.7;
+    u.rate = rate;
     s.speak(u);
   }
 
   var currentEnd = null;
+  var sentence = 0; // a new sound or stop() cancels the rest of a running sentence
 
-  function stop() {
+  function halt() {
     if (current) { try { current.pause(); } catch (e) {} current = null; }
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     if (currentEnd) { var f = currentEnd; currentEnd = null; f(); }
   }
+  function stop() { sentence++; halt(); }
 
   // hooks.start / hooks.end: called when the sound really starts and when it stops
   // (used to move the dinosaur's mouth).
-  function playLetter(letter, hooks) {
-    stop();
-    hooks = hooks || {};
-    var a = new Audio('audio/' + letter.toLowerCase() + '.mp3');
+  function playFile(file, text, rate, hooks) {
+    halt();
+    var a = new Audio('audio/' + file + '.mp3');
     var fellBack = false, started = false, ended = false;
     current = a;
     function onStart() { if (!started) { started = true; if (hooks.start) hooks.start(); } }
     function onEnd() {
       if (ended) return;
       ended = true;
+      clearTimeout(guard);
       if (currentEnd === onEnd) currentEnd = null;
       if (hooks.end) hooks.end();
     }
+    // Never wait forever for a sound that neither ends nor fails.
+    var guard = setTimeout(function () { if (current === a) halt(); }, 5000);
     currentEnd = onEnd;
     function fallback() {
       if (fellBack || current !== a) return;
       fellBack = true;
-      speak(letter, onStart, onEnd);
+      speak(text, rate, onStart, onEnd);
+      // No voice on this device: do not hold the game up.
+      setTimeout(function () { if (!started && current === a) halt(); }, 1200);
     }
     a.addEventListener('playing', onStart);
     a.addEventListener('ended', onEnd);
@@ -184,10 +190,44 @@ var Sound = (function () {
     }
   }
 
+  function playLetter(letter, hooks) {
+    stop();
+    playFile(letter.toLowerCase(), FALLBACK[letter] || letter.toLowerCase(), 0.7, hooks || {});
+  }
+
+  // Sentence put together from recordings: parts = [{ file, text }, …].
+  // hooks.word(part) when a part starts, hooks.pause() when it stops, hooks.end() after the last one.
+  function say(parts, hooks) {
+    stop();
+    var me = sentence;
+    (function step(i) {
+      if (me !== sentence) return;
+      if (i >= parts.length) { hooks.end(); return; }
+      playFile('slova/' + parts[i].file, parts[i].text, 0.9, {
+        start: function () { hooks.word(parts[i]); },
+        end: function () { hooks.pause(); step(i + 1); }
+      });
+    })(0);
+  }
+
+  // Load recordings ahead (once each, into the browser cache), so that there is no gap inside
+  // a sentence. Not with Audio objects: phones allow only a few dozen of them.
+  var loaded = {};
+  function preload(parts) {
+    if (!window.fetch) return;
+    parts.forEach(function (p) {
+      if (loaded[p.file]) return;
+      loaded[p.file] = true;
+      fetch('audio/slova/' + p.file + '.mp3').then(function (r) { return r.blob(); }).catch(function () { loaded[p.file] = false; });
+    });
+  }
+
   return {
     // Call from the first tap: browsers allow sound only after a user gesture.
     unlock: function () { audioCtx(); },
     playLetter: playLetter,
+    say: say,
+    preload: preload,
     stop: stop,
     // Bright two-note "cink" of a small bell.
     success: function () {

@@ -63,6 +63,28 @@
       });
     },
 
+    // Pictures instead of letters: items = [{ letter, picture, word }]
+    renderPictures: function (items, onPick) {
+      var box = $('choices');
+      box.innerHTML = '';
+      items.forEach(function (it) {
+        var b = document.createElement('button');
+        b.className = 'letter picture';
+        b.innerHTML = Pictures.svg(it.picture);
+        b.setAttribute('aria-label', it.word);
+        b.addEventListener('click', function () { onPick(it.letter, b); });
+        box.appendChild(b);
+      });
+    },
+
+    // The letter the child looks for, next to the dinosaur (empty = hidden).
+    showLetter: function (l) {
+      $('ask').textContent = l;
+      $('ask').className = 'ask' + (l.length > 1 ? ' two' : '');
+      void $('ask').offsetWidth;
+      if (l) $('ask').classList.add('in');
+    },
+
     markCorrect: function (btn) {
       var all = $('choices').querySelectorAll('.letter');
       for (var i = 0; i < all.length; i++) if (all[i] !== btn) all[i].classList.add('dim');
@@ -77,6 +99,10 @@
       react('hmm', 1300);
     },
 
+    // Picture game: the wrong card stays visible until its word has been said.
+    shakeWrong: function (btn) { btn.classList.add('wrong'); react('hmm', 950); },
+    removeWrong: function (btn) { btn.classList.add('used'); },
+
     // The dinosaur "says" the sound: mouth shape of the letter + talking animation.
     talk: function (letter) {
       var d = gameDino();
@@ -84,6 +110,18 @@
       d.setAttribute('data-mouth', letter);
       d.classList.add('talking');
       talkTimer = setTimeout(ui.quiet, 3000); // safety: never keep talking forever
+    },
+
+    // A whole word: the mouth goes through the shapes of its letters.
+    talkWord: function (text) {
+      var d = gameDino(), i = 0;
+      var shapes = text.normalize('NFD').replace(/[^a-z]/gi, '').toUpperCase().replace(/Y/g, 'I').replace(/CH/g, 'H').split('');
+      ui.quiet();
+      d.classList.add('talking');
+      (function step() {
+        d.setAttribute('data-mouth', shapes[Math.min(i++, shapes.length - 1)]);
+        if (i < shapes.length) talkTimer = setTimeout(step, 100);
+      })();
     },
 
     quiet: function () {
@@ -216,28 +254,35 @@
     document.body.appendChild(box);
   }
 
-  function play() {
+  var game = NajdiPismenko; // the game being played, "again" repeats it
+
+  function play(which) {
+    game = which;
     clearDone();
     confetti(false);
     Sound.unlock();
     trophies();
     show('screen-game');
-    NajdiPismenko.start(ui);
+    ui.showLetter('');
+    ui.quiet();
+    game.start(ui);
   }
 
   function home() {
     clearDone();
     confetti(false);
-    NajdiPismenko.stop();
+    game.stop();
     trophies();
     show('screen-start');
   }
 
-  $('btn-play').addEventListener('click', play);
-  $('btn-again').addEventListener('click', play);
+  $('pic-game').innerHTML = Pictures.svg('jablko');
+  $('btn-play').addEventListener('click', function () { play(NajdiPismenko); });
+  $('btn-play-pictures').addEventListener('click', function () { play(CoZacina); });
+  $('btn-again').addEventListener('click', function () { play(game); });
   $('btn-home').addEventListener('click', home);
   $('btn-done-home').addEventListener('click', home);
-  $('btn-listen').addEventListener('click', function () { NajdiPismenko.replay(); });
+  $('btn-listen').addEventListener('click', function () { game.replay(); });
 
   trophies();
 

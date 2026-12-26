@@ -1,6 +1,6 @@
 # Nahrávky hlásek
 
-Sem patří nahrávky hlásek jako MP3, malými písmeny: 1. skupina `a.mp3`, `o.mp3`, `e.mp3`, `m.mp3`, `l.mp3`, `s.mp3`, 2. skupina `i.mp3`, `u.mp3`, `p.mp3`, `t.mp3`, `j.mp3`, `v.mp3`. Nahrávky jsou upravené do hlasu malého dinosaura (varianta V6).
+Sem patří nahrávky hlásek jako MP3, malými písmeny: 1. skupina `a.mp3`, `o.mp3`, `e.mp3`, `m.mp3`, `l.mp3`, `s.mp3`, 2. skupina `i.mp3`, `u.mp3`, `p.mp3`, `t.mp3`, `j.mp3`, `v.mp3`, 3. skupina `n.mp3`, `d.mp3`, `k.mp3`, `r.mp3`, `z.mp3`, `h.mp3`. Nahrávky jsou upravené do hlasu malého dinosaura (varianta V6).
 
 Nahrávej samotnou hlásku, ne název písmene: „mmm“, ne „em“. Délka asi 1 sekunda, bez ticha na začátku.
 

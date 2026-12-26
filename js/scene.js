@@ -62,6 +62,14 @@ var Scene = (function () {
     '<g class="m m-T"><ellipse cx="194" cy="102" rx="9" ry="6" fill="#7A1F2B"/><rect x="187" y="96.5" width="14" height="3.5" rx="1.5" fill="#fff" stroke-width="1.5"/><ellipse cx="194" cy="101.5" rx="4" ry="2" fill="#FF6F7D" stroke="none"/></g>' +
     '<g class="m m-J"><ellipse cx="194" cy="102" rx="11" ry="6.5" fill="#7A1F2B"/><ellipse cx="194" cy="104" rx="7" ry="3" fill="#FF6F7D" stroke="none"/></g>' +
     '<g class="m m-V"><ellipse cx="194" cy="101" rx="10" ry="4.5" fill="#7A1F2B"/><rect x="186" y="96.5" width="16" height="5" rx="2" fill="#fff" stroke-width="1.5"/><path d="M185 104.5 Q194 108 203 104.5" stroke="#E86B7A" stroke-width="3.5" fill="none"/></g>' +
+    // group 3: N wide tongue pressed up, D open with teeth and tongue tip, K open with tongue at the back,
+    // R teeth and trembling tongue, Z slightly open teeth, H relaxed open mouth
+    '<g class="m m-N"><ellipse cx="194" cy="102" rx="11" ry="5.5" fill="#7A1F2B"/><rect x="186" y="98" width="16" height="4.5" rx="2.2" fill="#FF6F7D" stroke="none"/></g>' +
+    '<g class="m m-D"><ellipse cx="194" cy="103" rx="9.5" ry="8" fill="#7A1F2B"/><rect x="187" y="96" width="14" height="4" rx="1.5" fill="#fff" stroke-width="1.5"/><ellipse cx="194" cy="103" rx="5" ry="2.8" fill="#FF6F7D" stroke="none"/></g>' +
+    '<g class="m m-K"><ellipse cx="194" cy="102" rx="9.5" ry="8" fill="#7A1F2B"/><ellipse cx="189" cy="102" rx="3.6" ry="5" fill="#FF6F7D" stroke="none"/></g>' +
+    '<g class="m m-R"><path d="M182 97 H206 Q205 110 194 110 Q183 110 182 97 Z" fill="#7A1F2B"/><rect x="185" y="97" width="18" height="3" rx="1" fill="#fff" stroke="none"/><path d="M187 105 q2.3 -3.5 4.6 0 t4.6 0 t4.6 0" stroke="#FF6F7D" stroke-width="3" fill="none"/></g>' +
+    '<g class="m m-Z"><rect x="182" y="95.5" width="24" height="13" rx="5" fill="#7A1F2B"/><rect x="184.5" y="97" width="19" height="3.6" rx="1" fill="#fff" stroke="none"/><rect x="184.5" y="103.6" width="19" height="3.6" rx="1" fill="#fff" stroke="none"/></g>' +
+    '<ellipse class="m m-H" cx="194" cy="102" rx="9" ry="7" fill="#7A1F2B"/>' +
     // big happy grin (correct answer, celebration)
     '<g class="m m-happy"><path d="M180 96 Q194 100 209 95 Q207 114 194 114 Q181 114 180 96 Z" fill="#7A1F2B"/>' +
       '<path d="M186 109 Q194 104 202 109 Q198 113 194 113 Q189 113 186 109 Z" fill="#FF6F7D" stroke="none"/></g>' +

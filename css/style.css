@@ -100,7 +100,9 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 .dino[data-mouth="A"] .m-A, .dino[data-mouth="O"] .m-O, .dino[data-mouth="E"] .m-E,
 .dino[data-mouth="M"] .m-M, .dino[data-mouth="L"] .m-L, .dino[data-mouth="S"] .m-S,
 .dino[data-mouth="I"] .m-I, .dino[data-mouth="U"] .m-U, .dino[data-mouth="P"] .m-P,
-.dino[data-mouth="T"] .m-T, .dino[data-mouth="J"] .m-J, .dino[data-mouth="V"] .m-V { display: inline; }
+.dino[data-mouth="T"] .m-T, .dino[data-mouth="J"] .m-J, .dino[data-mouth="V"] .m-V,
+.dino[data-mouth="N"] .m-N, .dino[data-mouth="D"] .m-D, .dino[data-mouth="K"] .m-K,
+.dino[data-mouth="R"] .m-R, .dino[data-mouth="Z"] .m-Z, .dino[data-mouth="H"] .m-H { display: inline; }
 
 .dino-head, .dino-body, .dino-eye, .dino-mouth { transform-box: fill-box; }
 .dino-head { transform-origin: 20% 90%; }
@@ -110,7 +112,7 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 .dino { animation: breathe 3s ease-in-out infinite; transform-origin: 50% 100%; }
 .dino.talking .dino-head { animation: talk-head .35s ease-in-out infinite alternate; }
 .dino.talking .dino-mouth { animation: talk-mouth .35s ease-in-out infinite alternate; }
-.dino.talking[data-mouth="M"] .dino-mouth { animation: hum .08s linear infinite alternate; }
+.dino.talking[data-mouth="M"] .dino-mouth, .dino.talking[data-mouth="R"] .dino-mouth { animation: hum .08s linear infinite alternate; }
 .dino-frown { display: none; }
 .dino.hmm .dino-frown { display: inline; }
 .dino.hmm:not(.talking) .dino-mouth { display: none; }

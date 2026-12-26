@@ -2,17 +2,19 @@
 // No penalty for a mistake: the wrong card fades out and the sound plays again.
 var NajdiPismenko = (function () {
   // Letter groups in primer order. The next group unlocks when every letter of the newest
-  // unlocked group was found on the first try MASTERY times.
+  // unlocked group was found on the first try often enough (MASTERY, one number per group).
   var GROUPS = [
     ['A', 'O', 'E', 'M', 'L', 'S'],
-    ['I', 'U', 'P', 'T', 'J', 'V']
+    ['I', 'U', 'P', 'T', 'J', 'V'],
+    ['N', 'D', 'K', 'R', 'Z', 'H']
   ];
-  var MASTERY = 3;
+  var MASTERY = [3, 5, 5];
   var ROUND = 5;     // tasks per round
   var CHOICES = 3;   // letter cards per task
 
   function unlocked() { return Math.min(Math.max(Progress.unlocked(), 1), GROUPS.length); }
   function newest() { return GROUPS[unlocked() - 1]; }
+  function mastered(l) { return Progress.firstTries(l) >= MASTERY[unlocked() - 1]; }
   function letters() {
     var out = [];
     for (var g = 0; g < unlocked(); g++) out = out.concat(GROUPS[g]);
@@ -21,7 +23,7 @@ var NajdiPismenko = (function () {
   // Letters of the newest group come more often until they are mastered.
   function weight(l) {
     var w = Progress.weight(l);
-    if (unlocked() > 1 && newest().indexOf(l) >= 0 && Progress.firstTries(l) < MASTERY) w *= 2.5;
+    if (unlocked() > 1 && newest().indexOf(l) >= 0 && !mastered(l)) w *= 2.5;
     return w;
   }
 
@@ -29,8 +31,7 @@ var NajdiPismenko = (function () {
   function checkUnlock() {
     var n = unlocked();
     if (n >= GROUPS.length) return null;
-    var done = newest().every(function (l) { return Progress.firstTries(l) >= MASTERY; });
-    if (!done) return null;
+    if (!newest().every(mastered)) return null;
     Progress.setUnlocked(n + 1);
     return GROUPS[n];
   }

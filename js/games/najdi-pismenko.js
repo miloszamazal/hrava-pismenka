@@ -6,9 +6,10 @@ var NajdiPismenko = (function () {
   var GROUPS = [
     ['A', 'O', 'E', 'M', 'L', 'S'],
     ['I', 'U', 'P', 'T', 'J', 'V'],
-    ['N', 'D', 'K', 'R', 'Z', 'H']
+    ['N', 'D', 'K', 'R', 'Z', 'H'],
+    ['B', 'C', 'F', 'G', 'CH', 'X']
   ];
-  var MASTERY = [3, 5, 5];
+  var MASTERY = [3, 5, 5, 5];
   var ROUND = 5;     // tasks per round
   var CHOICES = 3;   // letter cards per task
 
@@ -117,7 +118,7 @@ var NajdiPismenko = (function () {
   function finish() {
     Progress.finishRound();
     var fresh = checkUnlock();
-    Sound.celebrate();
+    if (fresh) Sound.trophy(); else Sound.celebrate();
     state.ui.showDone(ROUND, fresh);
     state = null;
   }
@@ -135,5 +136,8 @@ var NajdiPismenko = (function () {
   }
   applyUrlGroup();
 
-  return { start: start, replay: replay, stop: stop };
+  // One trophy for every level (letter group) unlocked after the first one.
+  function trophies() { return { have: unlocked() - 1, total: GROUPS.length - 1 }; }
+
+  return { start: start, replay: replay, stop: stop, trophies: trophies };
 })();

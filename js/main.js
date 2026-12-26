@@ -2,12 +2,19 @@
 (function () {
   var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>';
 
+  var CUP_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="cup-handle" d="M27 22 H11 Q10 48 33 52 M73 22 H89 Q90 48 67 52"/>' +
+    '<path class="cup-body" d="M44 60 H56 V78 H44 Z"/><rect class="cup-body" x="28" y="76" width="44" height="14" rx="5"/>' +
+    '<path class="cup-body" d="M25 10 H75 V34 Q75 64 50 66 Q25 64 25 34 Z"/>' +
+    '<path class="cup-star" d="M50 19l5.2 11.4 12.4 1.2-9.4 8.2 2.8 12.2L50 45.6 39 52l2.8-12.2-9.4-8.2 12.4-1.2z"/></svg>';
+
   function $(id) { return document.getElementById(id); }
 
   // Background and the dinosaur in every place marked data-dino.
   Scene.mountBackground($('bg'));
   var holders = document.querySelectorAll('[data-dino]');
   for (var h = 0; h < holders.length; h++) holders[h].insertAdjacentHTML('afterbegin', Scene.dinoSVG());
+
+  document.querySelector('#award-cup .cup').innerHTML = CUP_SVG;
 
   var talkTimer = null;
   function gameDino() { return document.querySelector('#btn-listen .dino'); }
@@ -23,6 +30,15 @@
   function show(id) {
     var screens = document.querySelectorAll('.screen');
     for (var i = 0; i < screens.length; i++) screens[i].classList.toggle('active', screens[i].id === id);
+    document.body.setAttribute('data-screen', id);
+  }
+
+  // Trophies in the top left corner: golden = level reached, pale = still to win.
+  function trophies() {
+    var t = NajdiPismenko.trophies(), html = '';
+    for (var i = 0; i < t.total; i++) html += '<span class="cup' + (i < t.have ? '' : ' empty') + '">' + CUP_SVG + '</span>';
+    $('trophies').innerHTML = html;
+    $('trophies').setAttribute('aria-label', 'Získané poháry: ' + t.have + ' z ' + t.total);
   }
 
   function stars(container, total, on) {
@@ -39,7 +55,7 @@
       box.innerHTML = '';
       letters.forEach(function (l) {
         var b = document.createElement('button');
-        b.className = 'letter';
+        b.className = 'letter' + (l.length > 1 ? ' two' : '');
         b.textContent = l;
         b.setAttribute('aria-label', 'Písmeno ' + l);
         b.addEventListener('click', function () { onPick(l, b); });
@@ -87,17 +103,63 @@
       show('screen-done');
       document.querySelector('.dino-holder.done .dino').classList.add('happy');
       confetti(true);
-      if (fresh && fresh.length) introduce(fresh);
+      if (fresh && fresh.length) award(function () { introduce(fresh); });
     }
   };
 
   // A new letter group was unlocked: after the fanfare the dinosaur presents each new letter.
   var doneTimers = [];
-  function clearDone() { doneTimers.forEach(clearTimeout); doneTimers = []; }
+  function clearDone() { doneTimers.forEach(clearTimeout); doneTimers = []; $('award').className = 'award'; }
+  function after(ms, fn) { doneTimers.push(setTimeout(fn, ms)); }
+
+  // New level: a big trophy lands among fireworks (in time with Sound.trophy), then flies
+  // to its place in the corner.
+  function award(onEnd) {
+    var box = $('award'), cup = $('award-cup');
+    var dino = box.querySelector('.dino');
+    cup.style.transform = '';
+    dino.classList.remove('happy');
+    box.className = 'award on';
+    after(1200, function () {
+      box.classList.add('landed');
+      dino.classList.add('happy');
+    });
+    [[1250, 22, 24], [1700, 78, 20], [2300, 16, 62], [2800, 84, 58], [3600, 30, 16], [3700, 70, 14], [3900, 12, 40], [4000, 88, 38]].forEach(function (f, i) {
+      after(f[0], function () { firework(box, f[1], f[2], COLORS[i % COLORS.length]); });
+    });
+    after(5600, function () {
+      var slots = $('trophies').querySelectorAll('.cup');
+      var slot = slots[NajdiPismenko.trophies().have - 1].getBoundingClientRect(), c = cup.getBoundingClientRect();
+      cup.style.transform = 'translate(' + (slot.left + slot.width / 2 - c.left - c.width / 2) + 'px,' +
+        (slot.top + slot.height / 2 - c.top - c.height / 2) + 'px) scale(' + (slot.width / c.width) + ')';
+      box.classList.add('leaving');
+    });
+    after(6400, function () {
+      box.className = 'award';
+      trophies();
+      $('trophies').querySelectorAll('.cup')[NajdiPismenko.trophies().have - 1].classList.add('fresh');
+      Sound.trophyHome();
+      onEnd();
+    });
+  }
+
+  // Burst of coloured dots at x, y (percent of the screen).
+  function firework(box, x, y, color) {
+    var f = document.createElement('div');
+    f.className = 'firework';
+    f.style.left = x + '%';
+    f.style.top = y + '%';
+    var html = '';
+    for (var i = 0; i < 14; i++) html += '<i style="background:' + color + ';--a:' + Math.round(i * 360 / 14) + 'deg"></i>';
+    f.innerHTML = html;
+    box.appendChild(f);
+    setTimeout(function () { f.remove(); }, 1300);
+  }
+
   function introduce(fresh) {
     var box = $('new-letters');
     box.innerHTML = fresh.map(function (l, i) {
-      return '<span class="new-letter" style="animation-delay:' + (0.3 + i * 0.12) + 's">' + l + '</span>';
+      return '<span class="new-letter' + (l.length > 1 ? ' two' : '') + '" style="animation-delay:' + (0.3 + i * 0.12) + 's">' + l + '</span>';
     }).join('');
     var cards = box.querySelectorAll('.new-letter');
     var d = document.querySelector('.dino-holder.done .dino');
@@ -110,13 +172,13 @@
           start: function () { d.classList.add('talking'); },
           end: function () { d.classList.remove('talking'); }
         });
-      }, 3800 + i * 1300));
+      }, 1500 + i * 1300));
     });
     doneTimers.push(setTimeout(function () {
       for (var k = 0; k < cards.length; k++) cards[k].classList.remove('say');
       d.setAttribute('data-mouth', 'rest');
       d.classList.add('happy');
-    }, 3800 + fresh.length * 1300));
+    }, 1500 + fresh.length * 1300));
   }
 
   // Little stars bursting out of the dinosaur.
@@ -158,6 +220,7 @@
     clearDone();
     confetti(false);
     Sound.unlock();
+    trophies();
     show('screen-game');
     NajdiPismenko.start(ui);
   }
@@ -166,6 +229,7 @@
     clearDone();
     confetti(false);
     NajdiPismenko.stop();
+    trophies();
     show('screen-start');
   }
 
@@ -175,6 +239,8 @@
   $('btn-done-home').addEventListener('click', home);
   $('btn-listen').addEventListener('click', function () { NajdiPismenko.replay(); });
 
+  trophies();
+
   // Parent shortcut: ?reset=1 asks and then clears the progress on this device.
   if (/[?&]reset=1(&|$)/.test(location.search)) {
     // Clean address, so that a reload does not ask again.
@@ -183,6 +249,7 @@
     box.hidden = false;
     $('reset-yes').addEventListener('click', function () {
       Progress.reset();
+      trophies();
       $('reset-text').textContent = 'Hotovo. Hra začíná od první skupiny písmen.';
       $('reset-yes').hidden = true;
       $('reset-no').textContent = 'Zavřít';

@@ -209,6 +209,24 @@ var Sound = (function () {
       [523, 659, 784, 1047].forEach(function (f) { brass(f, 2.2, 1.4, 0.1); });
       boom(2.2);
       bell(2093, 2.25, 0.25); bell(2637, 2.4, 0.22); bell(3136, 2.55, 0.2);
-    }
+    },
+    // Longer fanfare for a new level: the trophy lands at 1.2 s, the big final chord comes at 3.6 s.
+    trophy: function () {
+      var c = audioCtx();
+      if (!c) return;
+      roll(0, 1.15);
+      boom(1.2);
+      [523, 659, 784].forEach(function (f) { brass(f, 1.2, 0.5, 0.11); });
+      bell(2093, 1.22, 0.25);
+      var call = [[784, 1.85, 0.13], [784, 2.0, 0.13], [784, 2.15, 0.13], [880, 2.3, 0.28], [784, 2.62, 0.13], [880, 2.78, 0.28], [988, 3.1, 0.42]];
+      call.forEach(function (n) { brass(n[0], n[1], n[2], 0.15); });
+      roll(3.1, 0.45);
+      boom(3.6); boom(3.85);
+      [523, 659, 784, 1047, 1319].forEach(function (f) { brass(f, 3.6, 1.7, 0.09); });
+      [2093, 2637, 3136, 4186].forEach(function (f, i) { bell(f, 3.65 + i * 0.14, 0.2); });
+      sparkle(4.3);
+    },
+    // The trophy arrives in its place in the corner.
+    trophyHome: function () { bell(1568, 0, 0.26); bell(2093, 0.1, 0.24); sparkle(0.2); }
   };
 })();

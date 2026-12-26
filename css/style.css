@@ -102,7 +102,10 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 .dino[data-mouth="I"] .m-I, .dino[data-mouth="U"] .m-U, .dino[data-mouth="P"] .m-P,
 .dino[data-mouth="T"] .m-T, .dino[data-mouth="J"] .m-J, .dino[data-mouth="V"] .m-V,
 .dino[data-mouth="N"] .m-N, .dino[data-mouth="D"] .m-D, .dino[data-mouth="K"] .m-K,
-.dino[data-mouth="R"] .m-R, .dino[data-mouth="Z"] .m-Z, .dino[data-mouth="H"] .m-H { display: inline; }
+.dino[data-mouth="R"] .m-R, .dino[data-mouth="Z"] .m-Z, .dino[data-mouth="H"] .m-H,
+/* Group 4 uses the shapes of sounds made the same way. */
+.dino[data-mouth="B"] .m-P, .dino[data-mouth="C"] .m-S, .dino[data-mouth="F"] .m-V,
+.dino[data-mouth="G"] .m-K, .dino[data-mouth="CH"] .m-H, .dino[data-mouth="X"] .m-Z { display: inline; }
 
 .dino-head, .dino-body, .dino-eye, .dino-mouth { transform-box: fill-box; }
 .dino-head { transform-origin: 20% 90%; }
@@ -159,6 +162,7 @@ svg { width: 100%; height: 100%; fill: currentColor; }
   animation: pop .5s ease-out both;
   transition: transform .2s, background .2s, color .2s;
 }
+.new-letter.two { font-size: min(clamp(26px, 5.4vmin, 50px), 7.4vw); }
 .new-letter.say { background: var(--good); border-color: var(--good); color: #fff; transform: scale(1.18); }
 
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
@@ -234,6 +238,8 @@ svg { width: 100%; height: 100%; fill: currentColor; }
   line-height: 1;
   transition: opacity .3s, transform .1s;
 }
+/* CH: two characters on one card */
+.letter.two { font-size: min(clamp(60px, 14vmin, 132px), 15vw); letter-spacing: -.03em; }
 .letter:active { transform: translateY(5px); box-shadow: 0 5px 0 rgba(30,42,74,.25); }
 .letter.wrong { animation: shake .45s; }
 .letter.used { opacity: .25; pointer-events: none; }
@@ -318,3 +324,84 @@ svg { width: 100%; height: 100%; fill: currentColor; }
 .reset-box p { margin: 0 0 20px; }
 .reset-box button { min-height: 64px; margin: 6px; padding: 0 22px; border: 3px solid var(--ink); border-radius: 18px; font-weight: 700; }
 .reset-box .danger { border-color: #B3261E; background: #B3261E; color: #fff; }
+
+/* ---------- Trophies (one per unlocked level) ---------- */
+.cup { display: block; }
+.cup svg { display: block; overflow: visible; }
+.cup-handle { fill: none; stroke: #C98A00; stroke-width: 8; stroke-linecap: round; }
+.cup-body { fill: #FFC91F; stroke: #C98A00; stroke-width: 4; stroke-linejoin: round; }
+.cup-star { fill: #FFF6CF; }
+.cup.empty .cup-handle { stroke: #8792A8; }
+.cup.empty .cup-body { fill: #DDE2EB; stroke: #8792A8; }
+.cup.empty .cup-star { fill: #F4F6FA; }
+
+.trophies {
+  position: fixed;
+  z-index: 6;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 4px 0 rgba(30,42,74,.12);
+  pointer-events: none;
+}
+.trophies .cup { width: clamp(34px, 7vmin, 52px); height: clamp(34px, 7vmin, 52px); }
+.trophies .cup.fresh { animation: pop .6s ease-out; }
+/* In the game the corner belongs to the home button: next to it, or below it on a narrow screen. */
+body[data-screen="screen-game"] .trophies { left: calc(max(16px, env(safe-area-inset-left)) + 84px); }
+@media (max-width: 600px) {
+  body[data-screen="screen-game"] .trophies { left: 16px; top: calc(max(16px, env(safe-area-inset-top)) + 84px); }
+}
+
+/* ---------- New level celebration ---------- */
+.award {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vmin;
+  overflow: hidden;
+}
+.award.on { display: flex; }
+.award::before { content: ""; position: absolute; inset: 0; background: rgba(24,32,84,.82); animation: fade-in .4s ease-out both; }
+.award-rays {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 220vmax;
+  height: 220vmax;
+  margin: -110vmax 0 0 -110vmax;
+  background: repeating-conic-gradient(rgba(255,206,60,.34) 0 10deg, transparent 10deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 38%);
+  mask-image: radial-gradient(circle, #000 0, transparent 38%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.award.landed .award-rays { opacity: 1; animation: spin 16s linear infinite; }
+.award-cup { position: relative; z-index: 1; width: min(46vmin, 380px); height: min(46vmin, 380px); }
+.award-cup .cup { width: 100%; height: 100%; animation: cup-drop 1.2s cubic-bezier(.5,0,.9,.6) both; }
+.award.landed .award-cup .cup { animation: cup-land .7s ease-out, cup-sway 1.2s .7s ease-in-out infinite alternate; }
+.dino-holder.award-dino { width: min(34vmin, 280px); z-index: 1; }
+.award.leaving::before, .award.leaving .award-rays, .award.leaving .award-dino { opacity: 0; transition: opacity .6s; animation: none; }
+.award.leaving { z-index: 7; }
+.award.leaving .award-cup { transition: transform .8s cubic-bezier(.5,0,.3,1); }
+.award.leaving .award-cup .cup { animation: none; }
+
+.firework { position: absolute; width: 0; height: 0; }
+.firework i { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; animation: burst 1.2s ease-out both; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cup-drop { from { transform: translateY(-110vh) rotate(-25deg); } to { transform: none; } }
+@keyframes cup-land { 0% { transform: scale(1.25,.75); } 35% { transform: scale(.9,1.15); } 65% { transform: scale(1.06,.95); } 100% { transform: none; } }
+@keyframes cup-sway { from { transform: rotate(-5deg) scale(1); } to { transform: rotate(5deg) scale(1.07); } }
+@keyframes burst {
+  0% { transform: rotate(var(--a)) translateX(0) scale(1.2); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(20vmin) scale(.3); opacity: 0; }
+}
